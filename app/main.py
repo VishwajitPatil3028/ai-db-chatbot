@@ -4,6 +4,10 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from sqlalchemy import text
+
+from app.database import AsyncSessionLocal
+
 from app.database import Base, engine
 
 # Import all models
@@ -117,6 +121,14 @@ app.include_router(
 )
 
 app.include_router(dynamic_table_router)
+
+
+@app.get("/health")
+async def health():
+    async with AsyncSessionLocal() as session:
+        await session.execute(text("SELECT 1"))
+
+    return {"status": "healthy"}
 
 
 @app.get("/")
