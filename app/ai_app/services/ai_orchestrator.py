@@ -99,7 +99,21 @@ class AIOrchestrator:
             session_id=session_id,
         )
 
-        generated_sql = sql_validator.validate(generated_sql)
+        try:
+            generated_sql = sql_validator.validate(generated_sql)
+
+        except Exception:
+
+            return {
+                "question": question,
+                "answer": (
+                    "I can only answer questions by reading data from the database. "
+                    "For security reasons, I cannot insert, update, delete, drop, "
+                    "or modify database records."
+                ),
+                "data": [],
+                "generated_sql": generated_sql if settings.DEBUG else None,
+            }
 
         result = None
 
